@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Comunicación DISC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="max-w-4xl mx-auto p-6 bg-white">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Guía de Comunicación DISC</h1>
+            <p class="text-gray-600">Recomendaciones prácticas para comunicación efectiva</p>
+        </div>
+
+        <!-- Formulario de selección -->
+        <div id="selectionForm" class="space-y-6">
+            <!-- Mi Perfil -->
+            <div class="bg-gray-50 p-6 rounded-lg">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">1. ¿Cuál es tu perfil DISC?</h2>
+                <div class="grid grid-cols-2 gap-4" id="myProfileButtons">
+                    <!-- Los botones se generarán dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Perfil del Destinatario -->
+            <div class="bg-gray-50 p-6 rounded-lg">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">2. ¿Cuál es el perfil de la persona con quien te vas a comunicar?</h2>
+                <div class="grid grid-cols-2 gap-4" id="targetProfileButtons">
+                    <!-- Los botones se generarán dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Tipo de Comunicación -->
+            <div class="bg-gray-50 p-6 rounded-lg">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">3. ¿Qué tipo de comunicación tendrás?</h2>
+                <div class="grid grid-cols-2 gap-4" id="communicationTypeButtons">
+                    <!-- Los botones se generarán dinámicamente -->
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button
+                    id="generateButton"
+                    class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+                    onclick="generateMatrix()"
+                >
+                    Generar Guía de Comunicación
+                </button>
+            </div>
+        </div>
+
+        <!-- Resultado de la guía -->
+        <div id="matrixResult" class="space-y-6" style="display: none;">
+            <!-- El contenido se generará dinámicamente -->
+        </div>
+    </div>
+
+    <script>
+        // Estado de la aplicación
+        let state = {
+            myProfile: '',
+            targetProfile: '',
+            communicationType: '',
+            showMatrix: false
+        };
+
+        // Datos de perfiles
+        const profiles = {
+            'D': {
+                name: 'Dominante',
+                color: 'red',
+                bgColor: 'bg-red-100',
+                borderColor: 'border-red-400',
+                characteristics: 'Directo, orientado a resultados, decisivo'
+            },
+            'I': {
+                name: 'Influyente', 
+                color: 'yellow',
+                bgColor: 'bg-yellow-100',
+                borderColor: 'border-yellow-400',
+                characteristics: 'Expresivo, entusiasta, sociable'
+            },
+            'S': {
+                name: 'Estable',
+                color: 'green', 
+                bgColor: 'bg-green-100',
+                borderColor: 'border-green-400',
+                characteristics: 'Empático, calmado, colaborativo'
+            },
+            'C': {
+                name: 'Concienzudo',
+                color: 'blue',
+                bgColor: 'bg-blue-100', 
+                borderColor: 'border-blue-400',
+                characteristics: 'Estructurado, preciso, lógico'
+            }
+        };
+
+        const communicationTypes = {
+            'reunion': 'Reunión',
+            'email': 'Email', 
+            'whatsapp': 'WhatsApp',
+            'onetoone': 'Conversación 1 a 1'
+        };
+
+        // Función para obtener la guía de comunicación
+        function getCommunicationGuide(from, to, type) {
+            const guides = {
+                // COMUNICANDO A DOMINANTE (D)
+                'D-D': {
+                    destinatario: "Ambos son directos y orientados a resultados. Valoran eficiencia, decisiones rápidas y competencia constructiva. No necesitan cortesías extensas.",
+                    email: {
+                        saludo: { rec: "Solo '[Nombre],'", why: "Entre Dominantes, eliminen formalidades innecesarias", ej: "'Carlos,' en lugar de 'Estimado Sr. Carlos'" },
+                        apertura: { rec: "Primera línea = objetivo + expectativa", why: "Ambos prefieren saber inmediatamente el propósito", ej: "'Objetivo: Definir presupuesto Q4. Necesito tu decisión.'" },
+                        estructura: { rec: "Bullets con opciones + ROI", why: "Los Dominantes procesan opciones rápidamente", ej: "'1. Opción A - ROI 25%, 2. Opción B - ROI 15%'" },
+                        cierre: { rec: "Pregunta directa + timeline", why: "Buscan decisiones inmediatas", ej: "'¿Apruebas opción A? Implemento mañana.'" }
+                    },
+                    whatsapp: {
+                        saludo: { rec: "Solo el nombre", why: "En WhatsApp, máxima brevedad", ej: "'Carlos' sin 'Hola'" },
+                        estructura: { rec: "3 líneas máximo", why: "Los Dominantes leen rápido en móvil", ej: "'Decisión presupuesto: A=25% ROI, B=15% ROI. ¿Cuál?'" },
+                        tono: { rec: "Directo sin emojis", why: "Los Dominantes prefieren comunicación seria", ej: "'¿Procedo?' en lugar de '¿Procedo? 😊'" }
+                    },
+                    reunion: {
+                        apertura: { rec: "Agenda en primera frase", why: "Evita tiempo perdido en introducción", ej: "'Objetivo: decidir presupuesto en 15 minutos'" },
+                        estructura: { rec: "Datos → Opciones → Decisión", why: "Secuencia lógica para toma de decisiones", ej: "'Datos aquí, 3 opciones, ¿cuál eliges?'" },
+                        cierre: { rec: "Confirmación + próximos pasos", why: "Los Dominantes quieren acción inmediata", ej: "'Confirmado opción A. Inicio mañana.'" }
+                    },
+                    onetoone: {
+                        enfoque: { rec: "Conversación = negociación", why: "Ambos respetan posiciones firmes", ej: "'Mi recomendación es X por razones Y'" },
+                        ritmo: { rec: "Rápido e intenso", why: "Ambos procesan información velozmente", ej: "Presentar 3 puntos en 2 minutos" },
+                        resultado: { rec: "Decisión antes de terminar", why: "Los Dominantes odian indefinición", ej: "'¿Estamos de acuerdo en proceder?'" }
+                    }
+                },
+
+                'D-I': {
+                    destinatario: "Los Influyentes necesitan reconocimiento personal, conexión emocional y participación activa. Valoran relaciones e impacto en personas.",
+                    email: {
+                        saludo: { rec: "'¡Hola [Nombre]!' con exclamación", why: "Los Influyentes responden a energía positiva", ej: "'¡Hola Andrea!' vs 'Hola Andrea'" },
+                        apertura: { rec: "Reconocimiento + objetivo", why: "Necesitan sentirse valorados antes del 'business'", ej: "'Excelente presentación ayer. Te propongo...'" },
+                        estructura: { rec: "Beneficios humanos + datos", why: "Los Influyentes necesitan ver impacto en personas", ej: "'Beneficiará al equipo + aumentará satisfacción 30%'" },
+                        cierre: { rec: "Invitación a colaborar", why: "Quieren participar en las soluciones", ej: "'¿Qué opinas? Me encantaría escuchar tus ideas'" }
+                    },
+                    whatsapp: {
+                        saludo: { rec: "Nombre + emoji positivo", why: "WhatsApp permite más expresividad", ej: "'¡Andrea! 🌟' o '¡Andrea! 👋'" },
+                        estructura: { rec: "Beneficio + pregunta abierta", why: "Los Influyentes quieren participar", ej: "'Proyecto genial para el equipo 🚀. ¿Qué opinas?'" },
+                        tono: { rec: "Entusiasta con emojis", why: "Conecta con su naturaleza expresiva", ej: "'¡Será increíble! 💪 Tu energía es clave ⭐'" }
+                    },
+                    reunion: {
+                        apertura: { rec: "Reconocimiento + visión positiva", why: "Los Influyentes necesitan inspiración", ej: "'Andrea, tu liderazgo ha sido clave. Hoy vemos oportunidad increíble...'" },
+                        estructura: { rec: "Historia + datos + impacto humano", why: "Los Influyentes procesan mejor con narrativa", ej: "'Imagina: equipo motivado + 30% productividad = reconocimiento empresa'" },
+                        participación: { rec: "Preguntas abiertas frecuentes", why: "Necesitan expresarse y participar", ej: "'¿Cómo lo ves?' cada 3-4 minutos" }
+                    },
+                    onetoone: {
+                        ambiente: { rec: "Informal y cálido", why: "Los Influyentes prefieren conexión personal", ej: "Café informal vs sala de juntas" },
+                        enfoque: { rec: "50% relación, 50% negocio", why: "Necesitan conexión antes de decisión", ej: "5 min de cómo está, 5 min de propuesta" },
+                        cierre: { rec: "Compromiso conjunto", why: "Quieren ser co-creadores", ej: "'¿Desarrollamos esto juntos?'" }
+                    }
+                },
+
+                'D-S': {
+                    destinatario: "Los Estables necesitan seguridad, tiempo para procesar y comprensión del impacto en su estabilidad. No responden bien a presión.",
+                    email: {
+                        saludo: { rec: "'Estimado/a [Nombre]' formal", why: "Los Estables aprecian respeto y consideración", ej: "'Estimado Luis' vs 'Hola Luis'" },
+                        apertura: { rec: "Pregunta por bienestar + contexto", why: "Muestras consideración por su persona", ej: "'Espero que estés bien. Sobre el proyecto, considerando tu comodidad...'" },
+                        estructura: { rec: "Impacto + gradualidad + apoyo", why: "Los Estables necesitan saber cómo los afecta", ej: "'Cómo te afecta: mínimo. Implementación: 6 meses. Apoyo: completo'" },
+                        cierre: { rec: "'Sin prisa' + invitación a conversar", why: "Elimina presión temporal", ej: "'No hay prisa. ¿Conversamos cuando tengas tiempo?'" }
+                    },
+                    whatsapp: {
+                        saludo: { rec: "Nombre sin exclamación", why: "Los Estables prefieren tonos calmados", ej: "'Hola Luis' vs '¡Hola Luis!'" },
+                        estructura: { rec: "Tranquilizador + sin prisa", why: "WhatsApp puede generar ansiedad de respuesta", ej: "'Sin urgencia, cuando puedas responde'" },
+                        tono: { rec: "Emojis suaves, no energéticos", why: "Evita abrumarlos con demasiada energía", ej: "'🙂' vs '🚀' o '💪'" }
+                    },
+                    reunion: {
+                        apertura: { rec: "Tiempo para asentarse + pregunta por bienestar", why: "Los Estables necesitan transición", ej: "2-3 min de charla antes del tema" },
+                        ritmo: { rec: "Pausado con verificaciones", why: "Necesitan tiempo para procesar", ej: "'¿Cómo lo ves hasta aquí?' cada 5 minutos" },
+                        cierre: { rec: "Sin decisión inmediata", why: "Los Estables necesitan tiempo para reflexionar", ej: "'Piénsalo y hablamos la próxima semana'" }
+                    },
+                    onetoone: {
+                        ambiente: { rec: "Privado y cómodo", why: "Los Estables se abren mejor en ambiente seguro", ej: "Oficina de él vs sala de juntas" },
+                        enfoque: { rec: "Escuchar más que hablar", why: "Necesitan expresar preocupaciones", ej: "60% escucha, 40% propuesta" },
+                        seguimiento: { rec: "Confirmar por escrito después", why: "Les da seguridad tener registro", ej: "Email resumen post-conversación" }
+                    }
+                },
+
+                'D-C': {
+                    destinatario: "Los Concienzudos valoran datos, precisión, metodología clara y tiempo para analizar. Prefieren exactitud sobre velocidad.",
+                    email: {
+                        saludo: { rec: "'Estimado/a [Nombre]' profesional", why: "Los Concienzudos aprecian formalidad apropiada", ej: "'Estimado Dr. Martínez' con título si aplica" },
+                        apertura: { rec: "Solicitud específica + criterios", why: "Necesitan claridad en requerimientos", ej: "'Solicito análisis de X considerando criterios Y, Z'" },
+                        estructura: { rec: "Documentación + criterios + timeline", why: "Los Concienzudos necesitan información completa", ej: "'Docs adjuntos: A, B, C. Evaluar: X, Y. Tiempo: flexible'" },
+                        cierre: { rec: "Pregunta sobre información faltante", why: "Respeta su proceso metodológico", ej: "'¿Qué información adicional necesitas?'" }
+                    },
+                    whatsapp: {
+                        uso: { rec: "Evitar para temas complejos", why: "Los Concienzudos prefieren canales formales", ej: "Solo confirmaciones: '¿Recibiste el documento?'" },
+                        estructura: { rec: "Solo datos esenciales", why: "WhatsApp limita profundidad técnica", ej: "'Análisis listo. Timeline: cumplido. ¿Revisamos?'" },
+                        follow: { rec: "Siempre seguir con email formal", why: "Necesitan registro completo", ej: "WhatsApp + 'Te envío detalles por email'" }
+                    },
+                    reunion: {
+                        preparación: { rec: "Agenda detallada previa", why: "Los Concienzudos se preparan meticulosamente", ej: "Email con agenda 2 días antes" },
+                        estructura: { rec: "Metodología + datos + preguntas técnicas", why: "Respeta su proceso analítico", ej: "'Metodología: X. Resultados: Y. ¿Validez de Z?'" },
+                        cierre: { rec: "Tiempo para análisis post-reunión", why: "Necesitan procesar información", ej: "'Analiza y conversamos la próxima semana'" }
+                    },
+                    onetoone: {
+                        preparación: { rec: "Documentos técnicos listos", why: "Los Concienzudos quieren revisar datos", ej: "Laptop con spreadsheets y reportes" },
+                        ritmo: { rec: "Dejar tiempo para preguntas técnicas", why: "Necesitan clarificar detalles", ej: "50% presentación, 50% Q&A técnico" },
+                        follow_up: { rec: "Acuerdos técnicos por escrito", why: "Los Concienzudos valoran precisión", ej: "Email confirmando especificaciones exactas" }
+                    }
+                },
+
+                // INFLUYENTE COMUNICÁNDOSE CON:
+                'I-D': {
+                    destinatario: "Los Dominantes valoran eficiencia y resultados directos. Como Influyente, controla tu expresividad natural y ve directo al punto.",
+                    email: {
+                        adaptación: { rec: "Reduce tu entusiasmo natural a profesional", why: "Los Dominantes pueden ver exceso de energía como falta de seriedad", ej: "'Hola Carlos' vs tu natural '¡Hola querido Carlos!'" },
+                        apertura: { rec: "Objetivo en primera línea", why: "Los Dominantes no necesitan contexto social", ej: "'Te escribo para definir presupuesto Q4' directamente" },
+                        estructura: { rec: "Opciones + beneficios cuantificados", why: "Los Dominantes prefieren elegir entre alternativas", ej: "'Opción A: 25% ROI, Opción B: 15% ROI'" },
+                        cierre: { rec: "Pregunta de decisión directa", why: "Los Dominantes quieren decidir rápido", ej: "'¿Procedemos con A?' vs '¿Qué opinas de estas opciones?'" }
+                    },
+                    whatsapp: {
+                        longitud: { rec: "Máximo 3 líneas", why: "Los Dominantes leen rápido y deciden", ej: "'Decisión: A o B. A=mayor ROI. ¿Cuál?'" },
+                        emojis: { rec: "Eliminar o máximo 1", why: "Los Dominantes prefieren comunicación seria", ej: "'¿Procedo?' vs tu natural '¿Procedo? 😊🚀'" },
+                        urgencia: { rec: "Clara pero sin presión excesiva", why: "Respeta su autoridad para decidir timing", ej: "'Necesito decidir esta semana' vs 'URGENTE'" }
+                    },
+                    reunion: {
+                        duración: { rec: "Máximo 30 minutos", why: "Los Dominantes prefieren reuniones eficientes", ej: "Agenda de 4 puntos en 30 min vs tu natural de 1 hora" },
+                        participación: { rec: "Presenta → Pregunta → Decide", why: "Los Dominantes quieren estructura clara", ej: "15 min presentación, 10 min preguntas, 5 min decisión" },
+                        energía: { rec: "Entusiasta pero focalizada", why: "Canaliza tu energía hacia resultados", ej: "Emoción por logros vs emoción por el proceso" }
+                    },
+                    onetoone: {
+                        small_talk: { rec: "Máximo 2 minutos", why: "Los Dominantes prefieren ir al negocio", ej: "¿Cómo estás? Bien. Sobre el proyecto..." },
+                        estilo: { rec: "Colaborativo pero no efusivo", why: "Respeta su necesidad de control", ej: "'Mi recomendación es X' vs 'Tengo una idea súper emocionante'" },
+                        cierre: { rec: "Acuerdo específico", why: "Los Dominantes necesitan claridad", ej: "'¿Confirmas que procedo con X?' vs '¿Te gustó la idea?'" }
+                    }
+                },
+
+                'I-I': {
+                    destinatario: "Ambos son expresivos y valoran relaciones. Pueden ser más colaborativos, creativos y generar energía mutua positiva.",
+                    email: {
+                        saludo: { rec: "'¡Querido/a [Nombre]!' cálido", why: "Entre Influyentes pueden ser más expresivos", ej: "'¡Querida Carmen!' vs formal 'Estimada Carmen'" },
+                        apertura: { rec: "Personal + emoción + idea", why: "Ambos valoran conexión antes del negocio", ej: "'¡El evento ayer fue increíble! Tengo una idea emocionante...'" },
+                        estructura: { rec: "Visión + impacto humano + colaboración", why: "Los Influyentes se motivan con propósito", ej: "'Imagínate: programa que transforme carreras + hagámoslo juntos'" },
+                        cierre: { rec: "Invitación a co-crear", why: "Ambos quieren participar activamente", ej: "'¡Hagamos lluvia de ideas! ¿Cuándo nos reunimos?'" }
+                    },
+                    whatsapp: {
+                        expresividad: { rec: "Emojis y exclamaciones libres", why: "Entre Influyentes pueden ser naturalmente expresivos", ej: "'¡Idea genial! 🚀⭐💡 ¿Te gusta?'" },
+                        longitud: { rec: "Pueden ser más extensos", why: "Ambos disfrutan la comunicación expresiva", ej: "5-6 líneas vs 3 para otros perfiles" },
+                        frecuencia: { rec: "Intercambio dinámico", why: "Los Influyentes disfrutan conversaciones fluidas", ej: "Varios mensajes seguidos está bien" }
+                    },
+                    reunion: {
+                        ambiente: { rec: "Informal y energético", why: "Ambos crean mejor en ambiente relajado", ej: "Café, whiteboard, ambiente creativo" },
+                        estructura: { rec: "Flexible y colaborativa", why: "Los Influyentes prefieren flujo natural", ej: "Agenda flexible vs rígida" },
+                        tiempo: { rec: "Pueden extenderse", why: "Ambos disfrutan el proceso de ideación", ej: "1 hora planificada puede ser 1.5 si fluye bien" }
+                    },
+                    onetoone: {
+                        conexión: { rec: "Tiempo generoso para relación", why: "Ambos valoran la conexión personal", ej: "10 min personal, 20 min negocio" },
+                        creatividad: { rec: "Lluvia de ideas libre", why: "Los Influyentes se inspiran mutuamente", ej: "'¿Y si probamos...?' '¡Sí! ¿Y si agregamos...?'" },
+                        seguimiento: { rec: "Confirmar acuerdos por escrito", why: "Los Influyentes pueden perderse en entusiasmo", ej: "WhatsApp resumen post-conversación" }
+                    }
+                },
+
+                'I-S': {
+                    destinatario: "Los Estables necesitan estabilidad y calma. Como Influyente, controla tu energía para no abrumarlos y enfócate en beneficios graduales.",
+                    email: {
+                        tono: { rec: "Cálido pero calmado", why: "Los Estables pueden sentirse abrumados con mucha energía", ej: "'Querido Miguel' vs tu natural '¡¡¡Hola querido Miguel!!!'" },
+                        apertura: { rec: "Bienestar + propuesta gradual", why: "Los Estables necesitan transición suave", ej: "'Espero que tengas semana tranquila. Tengo propuesta que respeta tu ritmo...'" },
+                        estructura: { rec: "Beneficios de estabilidad + sin prisa", why: "Los Estables necesitan ver cómo los beneficia", ej: "'Esto te dará más tiempo para análisis + implementación gradual'" },
+                        cierre: { rec: "'Cuando te convenga' + disponibilidad", why: "Elimina toda presión temporal", ej: "'Conversemos cuando tengas tiempo. Estoy disponible cuando quieras'" }
+                    },
+                    whatsapp: {
+                        energía: { rec: "Emojis suaves, no enérgicos", why: "Los Estables prefieren comunicación tranquila", ej: "'😊' vs tu natural '🚀💥⭐'" },
+                        presión: { rec: "Nunca 'Visto' como urgencia", why: "Los Estables pueden sentir ansiedad", ej: "'Responde cuando puedas' explícitamente" },
+                        longitud: { rec: "Mensajes considerados, no múltiples", why: "Evita abrumarlos con notificaciones", ej: "1 mensaje completo vs 5 mensajes seguidos" }
+                    },
+                    reunion: {
+                        ritmo: { rec: "Pausado con verificaciones", why: "Los Estables necesitan tiempo para procesar", ej: "Tu natural rapidez → pausas cada 5 minutos" },
+                        cambios: { rec: "Evita cambios súbitos de tema", why: "Los Estables necesitan transiciones suaves", ej: "'Ahora hablemos de X' vs salto abrupto" },
+                        presión: { rec: "Sin decisiones en la reunión", why: "Los Estables necesitan tiempo para reflexionar", ej: "'Piénsalo y me dices la próxima semana'" }
+                    },
+                    onetoone: {
+                        paciencia: { rec: "Controla tu impulso de llenar silencios", why: "Los Estables procesan más lentamente", ej: "Cuenta hasta 5 antes de hablar tras su respuesta" },
+                        estabilidad: { rec: "Enfatiza continuidad, no cambio", why: "Los Estables valoran lo predecible", ej: "'Mejora lo que ya funciona' vs 'revolución total'" },
+                        seguimiento: { rec: "Confirmación escrita tranquilizadora", why: "Les da seguridad tener registro", ej: "Email: 'Como conversamos, sin prisa...'" }
+                    }
+                },
+
+                'I-C': {
+                    destinatario: "Los Concienzudos valoran precisión, datos y metodología. Como Influyente, estructura tu comunicación y controla emocionalidad.",
+                    email: {
+                        formalidad: { rec: "Más formal de lo natural", why: "Los Concienzudos aprecian profesionalismo", ej: "'Estimado Ing. López' vs tu natural '¡Hola López!'" },
+                        estructura: { rec: "Datos + metodología + conclusiones", why: "Los Concienzudos necesitan información técnica", ej: "'Análisis muestra X basado en metodología Y'" },
+                        emociones: { rec: "Controla entusiasmo, enfócate en datos", why: "Los Concienzudos pueden desconfiar de decisiones emotivas", ej: "'Los datos confirman oportunidad' vs 'Estoy súper emocionado'" },
+                        precisión: { rec: "Verificar números antes de enviar", why: "Los Concienzudos notan errores técnicos", ej: "Revisar que 35% + 42% = 77% esté correcto" }
+                    },
+                    whatsapp: {
+                        uso: { rec: "Solo para coordinación, no análisis", why: "Los Concienzudos prefieren canales formales", ej: "'¿Recibiste el reporte?' vs análisis completo" },
+                        precisión: { rec: "Datos exactos incluso en WhatsApp", why: "Los Concienzudos valoran precisión siempre", ej: "'Reunión 3:30 PM' vs 'reunión en la tarde'" },
+                        follow: { rec: "Siempre referenciar documentos formales", why: "Los Concienzudos necesitan trazabilidad", ej: "'Como está en el email que envié...'" }
+                    },
+                    reunion: {
+                        preparación: { rec: "Agenda técnica previa", why: "Los Concienzudos se preparan meticulosamente", ej: "Email con datos técnicos 24h antes" },
+                        presentación: { rec: "Datos primero, interpretación después", why: "Los Concienzudos quieren formar sus propias conclusiones", ej: "'Números: X, Y, Z. Mi interpretación: A'" },
+                        preguntas: { rec: "Esperar preguntas técnicas detalladas", why: "Los Concienzudos validan información", ej: "Preparar respuestas sobre metodología" }
+                    },
+                    onetoone: {
+                        credibilidad: { rec: "Reconocer su expertise técnica", why: "Los Concienzudos valoran reconocimiento profesional", ej: "'Tu conocimiento técnico es clave para validar esto'" },
+                        paciencia: { rec: "Tiempo para análisis detallado", why: "Los Concienzudos no deciden rápido", ej: "No esperar respuesta inmediata" },
+                        documentación: { rec: "Todo por escrito después", why: "Los Concienzudos valoran precisión", ej: "Email confirmando especificaciones técnicas exactas" }
+                    }
+                },
+
+                // ESTABLE COMUNICÁNDOSE CON:
+                'S-D': {
+                    destinatario: "Los Dominantes valoran directividad y resultados. Como Estable, sal de tu zona de confort y sé más asertivo y directo.",
+                    email: {
+                        asertividad: { rec: "Más directo de lo natural", why: "Los Dominantes respetan firmeza", ej: "'Recomiendo opción A' vs 'Creo que quizás podríamos considerar A'" },
+                        estructura: { rec: "Conclusión + datos + acción", why: "Los Dominantes quieren saber el resultado primero", ej: "'Mi recomendación: X. Datos: Y. Procedo si apruebas'" },
+                        confianza: { rec: "Eliminar palabras de duda", why: "Los Dominantes necesitan ver convicción", ej: "'Esto funcionará' vs 'Esto podría funcionar'" },
+                        brevedad: { rec: "Máximo 3 párrafos", why: "Los Dominantes prefieren comunicación concisa", ej: "Tu natural detalle → resumen ejecutivo" }
+                    },
+                    whatsapp: {
+                        directividad: { rec: "Mensaje directo sin rodeos", why: "Los Dominantes aprecian eficiencia", ej: "'Necesito decisión sobre X' vs 'Cuando puedas, si no es molestia...'" },
+                        confianza: { rec: "Afirmaciones, no preguntas", why: "Los Dominantes respetan autoridad", ej: "'Recomiendo A' vs '¿Qué opinas de A?'" },
+                        urgencia: { rec: "Timeline claro", why: "Los Dominantes necesitan marcos temporales", ej: "'Respuesta antes del viernes' vs 'cuando puedas'" }
+                    },
+                    reunion: {
+                        apertura: { rec: "Agenda y objetivo claro", why: "Los Dominantes valoran reuniones eficientes", ej: "'Objetivo: decidir X en 20 minutos'" },
+                        presentación: { rec: "Preparar recomendación firme", why: "Los Dominantes esperan que tengas posición", ej: "'Mi análisis indica que deberíamos...'" },
+                        decisión: { rec: "Pedir decisión específica", why: "Los Dominantes quieren saber qué decides", ej: "'¿Apruebas que proceda?' vs '¿Qué piensas?'" }
+                    },
+                    onetoone: {
+                        postura: { rec: "Lenguaje corporal más firme", why: "Los Dominantes respetan presencia fuerte", ej: "Contacto visual directo, postura erguida" },
+                        negociación: { rec: "Defender tu posición", why: "Los Dominantes respetan quien no cede fácil", ej: "'Mi experiencia dice X' y mantener posición" },
+                        seguimiento: { rec: "Confirmación de acuerdos", why: "Los Dominantes respetan quien toma control", ej: "'Confirmando: procedo con X el lunes'" }
+                    }
+                },
+
+                'S-I': {
+                    destinatario: "Los Influyentes necesitan expresividad y participación. Como Estable, sal de tu zona de confort y sé más expresivo y colaborativo.",
+                    email: {
+                        calidez: { rec: "Más cálido de lo habitual", why: "Los Influyentes responden a expresividad personal", ej: "'Querido Fernando' vs tu natural 'Estimado Fernando'" },
+                        reconocimiento: { rec: "Incluir reconocimiento personal", why: "Los Influyentes necesitan sentirse valorados", ej: "'Tu presentación ayer fue excelente. Sobre...'" },
+                        colaboración: { rec: "Invitar a participar en soluciones", why: "Los Influyentes quieren ser parte activa", ej: "'Me encantaría desarrollar esto contigo' vs 'Te informo que...'" },
+                        entusiasmo: { rec: "Mostrar más emoción", why: "Los Influyentes se contagian de energía positiva", ej: "'Estoy emocionado por esta oportunidad' vs neutral" }
+                    },
+                    whatsapp: {
+                        emojis: { rec: "Usar emojis positivos", why: "Los Influyentes aprecian expresividad visual", ej: "'😊' '⭐' aunque no sea tu estilo natural" },
+                        tono: { rec: "Más expresivo", why: "Los Influyentes responden mejor a energía", ej: "'¡Qué buena idea!' vs 'Buena idea'" },
+                        participación: { rec: "Preguntas sobre sus ideas", why: "Los Influyentes quieren contribuir", ej: "'¿Qué opinas?' '¿Cómo lo mejorarías?'" }
+                    },
+                    reunion: {
+                        energía: { rec: "Más dinamismo del habitual", why: "Los Influyentes se alimentan de energía", ej: "Variar tono de voz vs tu natural monotonía" },
+                        participación: { rec: "Preguntas abiertas frecuentes", why: "Los Influyentes necesitan expresarse", ej: "'¿Cómo ves esto?' cada 5 minutos" },
+                        reconocimiento: { rec: "Valorar sus aportes públicamente", why: "Los Influyentes necesitan reconocimiento", ej: "'Excelente punto, Fernando'" }
+                    },
+                    onetoone: {
+                        conexión: { rec: "Tiempo para relación personal", why: "Los Influyentes valoran conocerte como persona", ej: "5 min personales vs directo al negocio" },
+                        estilo: { rec: "Más conversacional, menos formal", why: "Los Influyentes prefieren interacción natural", ej: "Conversación vs presentación" },
+                        seguimiento: { rec: "Confirmar con entusiasmo", why: "Los Influyentes necesitan refuerzo positivo", ej: "'¡Será genial trabajar juntos en esto!'" }
+                    }
+                },
+
+                'S-S': {
+                    destinatario: "Ambos valoran estabilidad, armonía y colaboración. Pueden tomarse tiempo necesario y enfocarse en beneficios mutuos.",
+                    email: {
+                        ritmo: { rec: "Sin presión temporal", why: "Entre Estables pueden ser más pausados", ej: "'Cuando te sea conveniente' vs timeline específico" },
+                        beneficio_mutuo: { rec: "Enfocarse en cómo beneficia a ambos", why: "Los Estables valoran ganar-ganar", ej: "'Esto nos beneficiaría a ambos porque...'" },
+                        gradualidad: { rec: "Implementación paso a paso", why: "Los Estables prefieren cambios graduales", ej: "'Podríamos empezar con fase piloto...'" },
+                        armonía: { rec: "Lenguaje colaborativo", why: "Los Estables evitan conflicto", ej: "'¿Cómo podríamos hacer esto cómodo para ambos?'" }
+                    },
+                    whatsapp: {
+                        paciencia: { rec: "No esperar respuesta inmediata", why: "Los Estables procesan más lento", ej: "'Sin prisa' explícitamente en el mensaje" },
+                        consideración: { rec: "Preguntar si es buen momento", why: "Los Estables aprecian consideración", ej: "'¿Es buen momento para conversar sobre X?'" },
+                        tono: { rec: "Cálido y no demandante", why: "Los Estables responden mejor sin presión", ej: "'Cuando puedas' vs 'Necesito respuesta'" }
+                    },
+                    reunion: {
+                        duración: { rec: "Tiempo generoso", why: "Los Estables no se sienten cómodos con prisa", ej: "1 hora planificada vs 30 min apretados" },
+                        ambiente: { rec: "Cómodo y privado", why: "Los Estables se abren mejor en ambiente seguro", ej: "Oficina tranquila vs sala con interrupciones" },
+                        decisiones: { rec: "Consenso antes de decidir", why: "Los Estables necesitan sentirse cómodos", ej: "'¿Estamos ambos de acuerdo?' vs decisión unilateral" }
+                    },
+                    onetoone: {
+                        escucha: { rec: "Tiempo abundante para cada uno", why: "Los Estables necesitan ser escuchados", ej: "50-50 tiempo de habla vs 80-20" },
+                        comodidad: { rec: "Verificar bienestar mutuo", why: "Los Estables valoran cuidado mutuo", ej: "'¿Te sientes cómodo con este plan?'" },
+                        seguimiento: { rec: "Confirmación sin presión", why: "Los Estables necesitan seguridad", ej: "'Sin prisa, confirmemos cuando ambos estemos listos'" }
+                    }
+                },
+
+                'S-C': {
+                    destinatario: "Los Concienzudos valoran precisión y análisis. Como Estable, estructura más tu comunicación pero mantén consideración personal.",
+                    email: {
+                        formalidad: { rec: "Más profesional de lo natural", why: "Los Concienzudos aprecian formalidad", ej: "'Estimado Dr. Pérez' vs tu natural 'Querido Dr. Pérez'" },
+                        información: { rec: "Datos completos y precisos", why: "Los Concienzudos necesitan información técnica", ej: "Incluir documentación anexa y referencias" },
+                        metodología: { rec: "Explicar tu proceso de análisis", why: "Los Concienzudos quieren entender cómo llegaste a conclusiones", ej: "'Analicé usando metodología X...'" },
+                        respeto: { rec: "Reconocer su expertise", why: "Los Concienzudos valoran reconocimiento profesional", ej: "'Con respeto por su conocimiento técnico...'" }
+                    },
+                    whatsapp: {
+                        limitación: { rec: "Solo para coordinación básica", why: "Los Concienzudos prefieren canales formales", ej: "'¿Recibiste el documento?' únicamente" },
+                        precisión: { rec: "Información exacta siempre", why: "Los Concienzudos notan imprecisiones", ej: "'Reunión 14:30 exacto' vs 'reunión tarde'" },
+                        referencia: { rec: "Siempre referenciar documentos", why: "Los Concienzudos necesitan trazabilidad", ej: "'Ver email enviado hoy 9:15 AM'" }
+                    },
+                    reunion: {
+                        preparación: { rec: "Agenda técnica detallada", why: "Los Concienzudos se preparan meticulosamente", ej: "Email con documentos 48h antes" },
+                        precisión: { rec: "Verificar datos antes de presentar", why: "Los Concienzudos notan errores", ej: "Revisar todos los números dos veces" },
+                        tiempo: { rec: "Permitir análisis detallado", why: "Los Concienzudos necesitan procesar información", ej: "No esperar decisiones inmediatas" }
+                    },
+                    onetoone: {
+                        respeto: { rec: "Valorar su proceso analítico", why: "Los Concienzudos necesitan tiempo para análisis", ej: "'Tómate el tiempo que necesites para revisarlo'" },
+                        documentación: { rec: "Todo acordado por escrito", why: "Los Concienzudos valoran precisión", ej: "Email post-reunión con acuerdos técnicos exactos" },
+                        paciencia: { rec: "No presionar por respuestas rápidas", why: "Los Concienzudos prefieren precisión sobre velocidad", ej: "'Responde cuando hayas analizado completamente'" }
+                    }
+                },
+
+                // CONCIENZUDO COMUNICÁNDOSE CON:
+                'C-D': {
+                    destinatario: "Los Dominantes quieren conclusiones primero y datos después. Como Concienzudo, invierte tu estilo natural de proceso detallado.",
+                    email: {
+                        estructura: { rec: "Conclusión primera línea", why: "Los Dominantes quieren saber el resultado inmediatamente", ej: "'Recomiendo opción B - ROI 35%' en línea 1" },
+                        datos: { rec: "Solo datos relevantes para decisión", why: "Los Dominantes no quieren análisis extenso", ej: "3 bullets con datos clave vs reporte completo" },
+                        confianza: { rec: "Presentar recomendación firme", why: "Los Dominantes respetan convicción técnica", ej: "'Los datos confirman X' vs 'Los datos sugieren que tal vez X'" },
+                        brevedad: { rec: "Máximo 1 página", why: "Los Dominantes prefieren resumen ejecutivo", ej: "Tu natural análisis de 5 páginas → 1 página + anexos" }
+                    },
+                    whatsapp: {
+                        conclusión: { rec: "Resultado en primer mensaje", why: "Los Dominantes deciden rápido", ej: "'Análisis completo. Recomiendo A. ROI 40%'" },
+                        datos: { rec: "Solo números decisivos", why: "WhatsApp no permite análisis detallado", ej: "'A=40% ROI, B=25% ROI' vs metodología completa" },
+                        disponibilidad: { rec: "Ofrecer detalles aparte", why: "Los Dominantes pueden querer profundizar después", ej: "'Detalles técnicos disponibles si los necesitas'" }
+                    },
+                    reunion: {
+                        apertura: { rec: "Recomendación en primer minuto", why: "Los Dominantes quieren saber conclusión", ej: "'Mi recomendación técnica es X' antes de datos" },
+                        soporte: { rec: "Datos de respaldo preparados", why: "Los Dominantes pueden cuestionar", ej: "Slides con datos listos si preguntan" },
+                        tiempo: { rec: "Máximo 20 minutos", why: "Los Dominantes prefieren reuniones eficientes", ej: "Tu natural 1 hora → 20 min presentación + Q&A" }
+                    },
+                    onetoone: {
+                        credibilidad: { rec: "Mostrar confianza en análisis", why: "Los Dominantes respetan expertise técnico firme", ej: "'Mi análisis técnico confirma' vs 'Parece que posiblemente'" },
+                        flexibilidad: { rec: "Preparar alternativas", why: "Los Dominantes pueden querer opciones", ej: "Opción A preferida + Opción B backup" },
+                        seguimiento: { rec: "Implementación inmediata disponible", why: "Los Dominantes quieren acción", ej: "'Puedo comenzar implementación mañana'" }
+                    }
+                },
+
+                'C-I': {
+                    destinatario: "Los Influyentes necesitan conexión emocional y beneficios humanos. Como Concienzudo, traduce datos a impacto personal y social.",
+                    email: {
+                        apertura: { rec: "Reconocimiento + emoción por resultados", why: "Los Influyentes necesitan conexión personal primero", ej: "'Tu visión era correcta. Los datos confirman resultados emocionantes...'" },
+                        traducción: { rec: "Datos → beneficios humanos", why: "Los Influyentes necesitan ver impacto en personas", ej: "'35% eficiencia = más tiempo para creatividad del equipo'" },
+                        colaboración: { rec: "Invitar a interpretar juntos", why: "Los Influyentes quieren participar activamente", ej: "'¿Cómo crees que deberíamos comunicar estos resultados?'" },
+                        entusiasmo: { rec: "Mostrar emoción por los hallazgos", why: "Los Influyentes se contagian de energía", ej: "'Estos resultados son realmente prometedores' vs neutral" }
+                    },
+                    whatsapp: {
+                        emoción: { rec: "Emojis apropiados con datos", why: "Los Influyentes aprecian expresividad", ej: "'Análisis listo ⭐ Resultados geniales 📊'" },
+                        teaser: { rec: "Crear expectativa positiva", why: "Los Influyentes disfrutan anticipación", ej: "'Análisis completo. Te van a encantar los resultados ✨'" },
+                        participación: { rec: "Invitar a conversar sobre implicaciones", why: "Los Influyentes quieren participar en interpretación", ej: "'¿Conversamos sobre oportunidades que vemos?'" }
+                    },
+                    reunion: {
+                        narrativa: { rec: "Contar historia con los datos", why: "Los Influyentes procesan mejor con narrativa", ej: "'Imaginen: implementamos X → empleados más felices → productividad sube 40%'" },
+                        participación: { rec: "Preguntas sobre implicaciones", why: "Los Influyentes quieren contribuir", ej: "'¿Qué oportunidades ven ustedes en estos números?'" },
+                        visualización: { rec: "Gráficos atractivos", why: "Los Influyentes responden a elementos visuales", ej: "Charts coloridos vs tablas de números" }
+                    },
+                    onetoone: {
+                        validación: { rec: "Confirmar su intuición", why: "Los Influyentes valoran validación de su visión", ej: "'Tu instinto sobre X era correcto. Los datos lo confirman'" },
+                        co_creación: { rec: "Desarrollar implicaciones juntos", why: "Los Influyentes quieren ser co-creadores", ej: "'¿Cómo podríamos usar esto para...?'" },
+                        seguimiento: { rec: "Plan de comunicación conjunto", why: "Los Influyentes quieren participar en siguiente fase", ej: "'¿Desarrollamos juntos la presentación para el equipo?'" }
+                    }
+                },
+
+                'C-S': {
+                    destinatario: "Los Estables necesitan seguridad y gradualidad. Como Concienzudo, presenta análisis de forma que los tranquilice sobre cambios.",
+                    email: {
+                        tranquilidad: { rec: "Datos que confirman estabilidad", why: "Los Estables necesitan saber que el cambio es seguro", ej: "'Análisis confirma implementación gradual sin riesgos...'" },
+                        gradualidad: { rec: "Fases detalladas del proceso", why: "Los Estables necesitan ver plan paso a paso", ej: "'Fase 1 (mes 1-2): X. Fase 2 (mes 3-4): Y'" },
+                        impacto: { rec: "Análisis específico de cómo los afecta", why: "Los Estables necesitan saber impacto personal", ej: "'En tu trabajo específicamente: 20% reducción tareas repetitivas'" },
+                        apoyo: { rec: "Detallar soporte disponible", why: "Los Estables necesitan saber que tendrán ayuda", ej: "'Capacitación incluida: 40 horas distribuidas cómodamente'" }
+                    },
+                    whatsapp: {
+                        tranquilidad: { rec: "Mensaje tranquilizador", why: "Los Estables pueden sentir ansiedad", ej: "'Análisis completo. Todo indica implementación suave ✅'" },
+                        tiempo: { rec: "Sin presión de respuesta", why: "Los Estables necesitan tiempo para procesar", ej: "'Revísalo con calma. Sin prisa para responder'" },
+                        disponibilidad: { rec: "Ofrecer clarificaciones", why: "Los Estables pueden tener preocupaciones", ej: "'Cualquier duda, conversamos cuando quieras'" }
+                    },
+                    reunion: {
+                        ritmo: { rec: "Presentación pausada", why: "Los Estables necesitan tiempo para procesar", ej: "Tu natural rapidez técnica → pausas para asimilación" },
+                        preocupaciones: { rec: "Tiempo específico para dudas", why: "Los Estables necesitan expresar inquietudes", ej: "'¿Qué aspectos les generan más preocupación?'" },
+                        seguridad: { rec: "Enfatizar casos de éxito similares", why: "Los Estables se tranquilizan con precedentes", ej: "'En 15 casos similares, implementación fue exitosa'" }
+                    },
+                    onetoone: {
+                        personalización: { rec: "Análisis específico para su situación", why: "Los Estables necesitan saber impacto personal", ej: "'En tu caso específico, el análisis muestra...'" },
+                        tiempo_proceso: { rec: "Respetar su tiempo de reflexión", why: "Los Estables necesitan procesar información", ej: "'Tómate el tiempo necesario. Conversamos cuando hayas reflexionado'" },
+                        seguimiento: { rec: "Check-ins regulares", why: "Los Estables necesitan sentir apoyo continuo", ej: "'¿Te parece que conversemos cada semana durante implementación?'" }
+                    }
+                },
+
+                'C-C': {
+                    destinatario: "Ambos valoran precisión, metodología y análisis detallado. Pueden profundizar técnicamente y usar rigor metodológico mutuo.",
+                    email: {
+                        metodología: { rec: "Detallar proceso analítico completo", why: "Entre Concienzudos pueden ser más técnicos", ej: "'Metodología: regresión múltiple con variables X, Y, Z'" },
+                        precisión: { rec: "Datos exactos con decimales", why: "Los Concienzudos aprecian precisión total", ej: "'ROI: 34.7%' vs '35% aproximadamente'" },
+                        revisión: { rec: "Solicitar validación metodológica", why: "Los Concienzudos valoran revisión por pares", ej: "'¿La metodología te parece apropiada para este análisis?'" },
+                        documentación: { rec: "Referencias y fuentes completas", why: "Los Concienzudos valoran trazabilidad", ej: "Anexar bibliografía y fuentes de datos" }
+                    },
+                    whatsapp: {
+                        limitación: { rec: "Solo coordinación técnica", why: "WhatsApp no permite profundidad técnica", ej: "'¿Revisaste el análisis de regresión?' únicamente" },
+                        precisión: { rec: "Datos exactos incluso en coordinación", why: "Los Concienzudos valoran precisión siempre", ej: "'Reunión exactamente 14:30' vs 'reunión 14:30ish'" },
+                        referencia: { rec: "Siempre citar documentos técnicos", why: "Los Concienzudos necesitan trazabilidad", ej: "'Ver sección 3.4 del reporte enviado'" }
+                    },
+                    reunion: {
+                        profundidad: { rec: "Análisis técnico detallado", why: "Entre Concienzudos pueden profundizar", ej: "Discutir metodología, limitaciones, supuestos" },
+                        validación: { rec: "Revisión cruzada de análisis", why: "Los Concienzudos valoran validación mutua", ej: "'¿Qué opinas de los supuestos del modelo?'" },
+                        documentación: { rec: "Todo registrado con precisión", why: "Los Concienzudos necesitan registro exacto", ej: "Actas técnicas detalladas post-reunión" }
+                    },
+                    onetoone: {
+                        rigor: { rec: "Máximo rigor metodológico", why: "Los Concienzudos respetan excelencia técnica", ej: "Discutir limitaciones, sesgos, validez" },
+                        tiempo: { rec: "Tiempo abundante para análisis", why: "Los Concienzudos prefieren profundidad", ej: "2 horas si necesario vs 30 min apurados" },
+                        seguimiento: { rec: "Documentación técnica exacta", why: "Los Concienzudos valoran precisión", ej: "Email con especificaciones técnicas exactas acordadas" }
+                    }
+                }
+            };
+
+            const key = `${from}-${to}`;
+            return guides[key] || null;
+        }
+
+        // Funciones para manejar eventos
+        function setMyProfile(profile) {
+            state.myProfile = profile;
+            renderMyProfileButtons();
+        }
+
+        function setTargetProfile(profile) {
+            state.targetProfile = profile;
+            renderTargetProfileButtons();
+        }
+
+        function setCommunicationType(type) {
+            state.communicationType = type;
+            renderCommunicationTypeButtons();
+        }
+
+        function generateMatrix() {
+            if (!state.myProfile || !state.targetProfile || !state.communicationType) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+            
+            state.showMatrix = true;
+            renderMatrix();
+        }
+
+        function reset() {
+            state = {
+                myProfile: '',
+                targetProfile: '',
+                communicationType: '',
+                showMatrix: false
+            };
+            
+            document.getElementById('selectionForm').style.display = 'block';
+            document.getElementById('matrixResult').style.display = 'none';
+            
+            renderMyProfileButtons();
+            renderTargetProfileButtons();
+            renderCommunicationTypeButtons();
+        }
+
+        // Funciones para renderizar botones
+        function renderMyProfileButtons() {
+            const container = document.getElementById('myProfileButtons');
+            container.innerHTML = '';
+            
+            Object.entries(profiles).forEach(([key, profile]) => {
+                const button = document.createElement('button');
+                const isSelected = state.myProfile === key;
+                
+                button.className = `p-4 rounded-lg border-2 text-left transition-all ${
+                    isSelected ? `${profile.bgColor} ${profile.borderColor}` : 'bg-white border-gray-200 hover:border-gray-300'
+                }`;
+                
+                button.innerHTML = `
+                    <div class="font-semibold">${profile.name} (${key})</div>
+                    <div class="text-sm text-gray-600 mt-1">${profile.characteristics}</div>
+                `;
+                
+                button.onclick = () => setMyProfile(key);
+                container.appendChild(button);
+            });
+        }
+
+        function renderTargetProfileButtons() {
+            const container = document.getElementById('targetProfileButtons');
+            container.innerHTML = '';
+            
+            Object.entries(profiles).forEach(([key, profile]) => {
+                const button = document.createElement('button');
+                const isSelected = state.targetProfile === key;
+                
+                button.className = `p-4 rounded-lg border-2 text-left transition-all ${
+                    isSelected ? `${profile.bgColor} ${profile.borderColor}` : 'bg-white border-gray-200 hover:border-gray-300'
+                }`;
+                
+                button.innerHTML = `
+                    <div class="font-semibold">${profile.name} (${key})</div>
+                    <div class="text-sm text-gray-600 mt-1">${profile.characteristics}</div>
+                `;
+                
+                button.onclick = () => setTargetProfile(key);
+                container.appendChild(button);
+            });
+        }
+
+        function renderCommunicationTypeButtons() {
+            const container = document.getElementById('communicationTypeButtons');
+            container.innerHTML = '';
+            
+            Object.entries(communicationTypes).forEach(([key, type]) => {
+                const button = document.createElement('button');
+                const isSelected = state.communicationType === key;
+                
+                button.className = `p-4 rounded-lg border-2 text-center transition-all ${
+                    isSelected ? 'bg-blue-100 border-blue-400' : 'bg-white border-gray-200 hover:border-gray-300'
+                }`;
+                
+                button.innerHTML = `<div class="font-semibold">${type}</div>`;
+                button.onclick = () => setCommunicationType(key);
+                container.appendChild(button);
+            });
+        }
+
+        // Función para renderizar la matriz de resultados
+        function renderMatrix() {
+            const guide = getCommunicationGuide(state.myProfile, state.targetProfile, state.communicationType);
+            const container = document.getElementById('matrixResult');
+            
+            document.getElementById('selectionForm').style.display = 'none';
+            container.style.display = 'block';
+            
+            if (!guide) {
+                container.innerHTML = `
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+                        <p class="text-red-700">Guía no disponible para esta combinación.</p>
+                        <p class="text-red-600 text-sm mt-2">Intenta con una combinación diferente.</p>
+                        <button onclick="reset()" class="mt-4 bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-gray-700 transition-colors">
+                            Nueva Guía
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Header de la guía
+            let html = `
+                <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6 rounded-lg">
+                    <h2 class="text-2xl font-bold mb-2">Tu Guía Personalizada</h2>
+                    <div class="flex flex-wrap gap-4 text-blue-100">
+                        <span>Tu perfil: <strong>${profiles[state.myProfile].name}</strong></span>
+                        <span>•</span>
+                        <span>Destinatario: <strong>${profiles[state.targetProfile].name}</strong></span>
+                        <span>•</span>
+                        <span>Canal: <strong>${communicationTypes[state.communicationType]}</strong></span>
+                    </div>
+                </div>
+
+                <!-- Qué tener en cuenta del destinatario -->
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-6">
+                    <h3 class="text-lg font-semibold text-yellow-800 mb-2">🎯 Qué tener en cuenta del destinatario (${profiles[state.targetProfile].name})</h3>
+                    <p class="text-yellow-700">${guide.destinatario}</p>
+                </div>
+
+                <!-- Adaptaciones específicas para el canal -->
+                <div class="bg-white border-2 border-gray-200 rounded-lg p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">📱 Adaptaciones para ${communicationTypes[state.communicationType]}</h3>
+                    
+                    <div class="space-y-4">
+            `;
+
+            // Generar adaptaciones específicas
+            Object.entries(guide[state.communicationType] || {}).forEach(([elemento, detalles]) => {
+                html += `
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-gray-800 mb-3 capitalize">${elemento.replace('_', ' ')}</h4>
+                        
+                        <div class="space-y-3">
+                            <div class="bg-blue-50 p-3 rounded border-l-4 border-blue-400">
+                                <div class="font-semibold text-blue-800">Recomendación:</div>
+                                <div class="text-blue-700">"${detalles.rec}"</div>
+                            </div>
+                            
+                            <div class="bg-green-50 p-3 rounded border-l-4 border-green-400">
+                                <div class="font-semibold text-green-800">Por qué:</div>
+                                <div class="text-green-700">${detalles.why}</div>
+                            </div>
+                            
+                            <div class="bg-purple-50 p-3 rounded border-l-4 border-purple-400">
+                                <div class="font-semibold text-purple-800">Ejemplo:</div>
+                                <div class="text-purple-700 italic">${detalles.ej}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                    </div>
+                </div>
+
+                <!-- Por qué funciona -->
+                <div class="bg-green-50 border-l-4 border-green-400 p-6">
+                    <h3 class="text-lg font-semibold text-green-800 mb-2">💡 Por qué funcionan estas recomendaciones</h3>
+                    <p class="text-green-700">
+                        Las personas con perfil <strong>${profiles[state.targetProfile].name}</strong> responden mejor cuando adaptas tu comunicación a sus necesidades específicas. 
+                        El canal <strong>${communicationTypes[state.communicationType]}</strong> tiene sus propias características que debes considerar para maximizar la efectividad del mensaje.
+                        Al seguir estas recomendaciones, aumentas significativamente las posibilidades de que tu mensaje sea bien recibido y genere la respuesta que buscas.
+                    </p>
+                </div>
+
+                <!-- Checklist práctico -->
+                <div class="bg-white border border-gray-200 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">✅ Checklist antes de comunicar</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-start space-x-2">
+                            <input type="checkbox" class="mt-1" />
+                            <span>¿Adapté mi estilo natural (${profiles[state.myProfile].name}) a las necesidades del ${profiles[state.targetProfile].name}?</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <input type="checkbox" class="mt-1" />
+                            <span>¿Consideré las características específicas del ${communicationTypes[state.communicationType].toLowerCase()}?</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <input type="checkbox" class="mt-1" />
+                            <span>¿Mi mensaje sigue las recomendaciones específicas para cada elemento?</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <input type="checkbox" class="mt-1" />
+                            <span>¿Verifiqué que el tono y estilo son apropiados para el destinatario?</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center space-x-4">
+                    <button onclick="reset()" class="bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-gray-700 transition-colors">
+                        Nueva Guía
+                    </button>
+                    <button onclick="window.print()" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                        Imprimir Guía
+                    </button>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        // Inicializar la aplicación
+        function init() {
+            renderMyProfileButtons();
+            renderTargetProfileButtons();
+            renderCommunicationTypeButtons();
+        }
+
+        // Ejecutar inicialización cuando cargue la página
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
